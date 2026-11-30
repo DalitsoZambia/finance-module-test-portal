@@ -1,0 +1,41 @@
+.detail-group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.detail-group .detail-group {
+  margin-top: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fafbfc;
+}
+
+.detail-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.detail-field-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+
+.detail-field-value {
+  font-size: 14px;
+  color: var(--text-h);
+  word-break: break-word;
+}
+
+.detail-field-value .resource-table-wrap {
+  margin-top: 4px;
+}
+
+.detail-empty {
+  color: var(--text);
+}
