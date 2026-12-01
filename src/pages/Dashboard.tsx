@@ -11,6 +11,7 @@ import { PrimaryCategoriesSection } from './dashboard/sections/PrimaryCategories
 import { JournalsSection } from './dashboard/sections/JournalsSection'
 import { JournalEntriesSection } from './dashboard/sections/JournalEntriesSection'
 import { TaxCodesSection } from './dashboard/sections/TaxCodesSection'
+import { PartiesSection } from './dashboard/sections/PartiesSection'
 import { ReportsSection } from './dashboard/sections/ReportsSection'
 import { AuditLogsSection } from './dashboard/sections/AuditLogsSection'
 import './dashboard/dashboard.css'
@@ -33,6 +34,7 @@ const NAV_GROUPS = [
       { id: 'journals', label: 'Journals' },
       { id: 'journal-entries', label: 'Journal Entries' },
       { id: 'tax-codes', label: 'Tax Codes' },
+      { id: 'parties', label: 'Parties' },
     ],
   },
   {
@@ -130,15 +132,17 @@ function ActiveSection({
     case 'primary-categories':
       return <PrimaryCategoriesSection companyId={companyId} token={token} />
     case 'account-classes':
-      return <AccountClassesSection />
+      return <AccountClassesSection token={token} />
     case 'account-behaviors':
-      return <AccountBehaviorsSection />
+      return <AccountBehaviorsSection token={token} />
     case 'journals':
       return <JournalsSection companyId={companyId} token={token} />
     case 'journal-entries':
       return <JournalEntriesSection companyId={companyId} token={token} />
     case 'tax-codes':
       return <TaxCodesSection companyId={companyId} token={token} />
+    case 'parties':
+      return <PartiesSection companyId={companyId} token={token} />
     case 'reports':
       return <ReportsSection companyId={companyId} token={token} />
     case 'audit-logs':

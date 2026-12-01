@@ -6,6 +6,7 @@ import { DetailGroup } from '../../../components/DetailView'
 import { Drawer } from '../../../components/Drawer'
 import {
   createJournalEntry,
+  createOpeningBalances,
   listJournalEntries,
   postJournalEntry,
   reverseJournalEntry,
@@ -29,6 +30,17 @@ function emptyLine(): LineForm {
   return { accountId: '', debit: '0', credit: '0', description: '', partyType: '', partyId: '', taxCodeIds: [] }
 }
 
+type OpeningBalanceLineForm = {
+  accountId: string
+  amount: string
+  partyType: string
+  partyId: string
+}
+
+function emptyOpeningBalanceLine(): OpeningBalanceLineForm {
+  return { accountId: '', amount: '0', partyType: '', partyId: '' }
+}
+
 export function JournalEntriesSection({ companyId, token }: { companyId: number; token: string }) {
   const [entries, setEntries] = useState<JournalEntry[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -41,13 +53,18 @@ export function JournalEntriesSection({ companyId, token }: { companyId: number;
   const [accounts, setAccounts] = useState<Account[]>([])
   const [taxCodes, setTaxCodes] = useState<TaxCode[]>([])
 
-  const [showCreate, setShowCreate] = useState(false)
+  const [mode, setMode] = useState<'none' | 'standard' | 'opening-balances'>('none')
   const [journalId, setJournalId] = useState('')
   const [description, setDescription] = useState('')
   const [reference, setReference] = useState('')
   const [lines, setLines] = useState<LineForm[]>([emptyLine()])
   const [formError, setFormError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const [asOf, setAsOf] = useState('')
+  const [obLines, setObLines] = useState<OpeningBalanceLineForm[]>([emptyOpeningBalanceLine()])
+  const [obFormError, setObFormError] = useState<string | null>(null)
+  const [isSubmittingOb, setIsSubmittingOb] = useState(false)
 
   function refresh() {
     setIsLoading(true)
@@ -113,7 +130,7 @@ export function JournalEntriesSection({ companyId, token }: { companyId: number;
         },
         token,
       )
-      setShowCreate(false)
+      setMode('none')
       setJournalId('')
       setDescription('')
       setReference('')
@@ -123,6 +140,47 @@ export function JournalEntriesSection({ companyId, token }: { companyId: number;
       setFormError(err instanceof ApiError ? err.message : 'Failed to create journal entry.')
     } finally {
       setIsSubmitting(false)
+    }
+  }
+
+  function updateObLine(index: number, patch: Partial<OpeningBalanceLineForm>) {
+    setObLines((prev) => prev.map((line, i) => (i === index ? { ...line, ...patch } : line)))
+  }
+
+  function addObLine() {
+    setObLines((prev) => [...prev, emptyOpeningBalanceLine()])
+  }
+
+  function removeObLine(index: number) {
+    setObLines((prev) => prev.filter((_, i) => i !== index))
+  }
+
+  async function handleSubmitOpeningBalances(event: FormEvent) {
+    event.preventDefault()
+    setObFormError(null)
+    setIsSubmittingOb(true)
+    try {
+      await createOpeningBalances(
+        companyId,
+        {
+          asOf: asOf || null,
+          lines: obLines.map((line) => ({
+            accountId: Number(line.accountId),
+            amount: Number(line.amount) || 0,
+            partyType: line.partyType === '' ? null : Number(line.partyType),
+            partyId: line.partyId === '' ? null : Number(line.partyId),
+          })),
+        },
+        token,
+      )
+      setMode('none')
+      setAsOf('')
+      setObLines([emptyOpeningBalanceLine()])
+      refresh()
+    } catch (err) {
+      setObFormError(err instanceof ApiError ? err.message : 'Failed to record opening balances.')
+    } finally {
+      setIsSubmittingOb(false)
     }
   }
 
@@ -163,15 +221,121 @@ export function JournalEntriesSection({ companyId, token }: { companyId: number;
           <button className="btn" type="button" onClick={refresh}>
             Refresh
           </button>
-          <button className="btn btn-primary" type="button" onClick={() => setShowCreate((v) => !v)}>
-            {showCreate ? 'Close' : 'New Journal Entry'}
+          <button
+            className="btn"
+            type="button"
+            onClick={() => setMode(mode === 'opening-balances' ? 'none' : 'opening-balances')}
+          >
+            {mode === 'opening-balances' ? 'Close' : 'Record Opening Balances'}
+          </button>
+          <button
+            className="btn btn-primary"
+            type="button"
+            onClick={() => setMode(mode === 'standard' ? 'none' : 'standard')}
+          >
+            {mode === 'standard' ? 'Close' : 'New Journal Entry'}
           </button>
         </div>
       </div>
 
       {actionError && <div className="panel-error">{actionError}</div>}
 
-      {showCreate && (
+      {mode === 'opening-balances' && (
+        <form className="resource-form" onSubmit={handleSubmitOpeningBalances}>
+          <h3>Record Opening Balances</h3>
+          <p className="hint">
+            Sets the opening balance for one or more accounts as of a given date. Each line posts a signed
+            amount against the account — positive or negative depending on the account's normal balance.
+          </p>
+          {obFormError && <div className="panel-error">{obFormError}</div>}
+
+          <div className="resource-form-grid">
+            <div className="form-field">
+              <label htmlFor="ob-as-of">As of (optional)</label>
+              <input id="ob-as-of" type="date" value={asOf} onChange={(e) => setAsOf(e.target.value)} />
+            </div>
+          </div>
+
+          <h3>Lines</h3>
+          {obLines.map((line, index) => (
+            <div className="resource-form-grid" key={index}>
+              <div className="form-field">
+                <label htmlFor={`ob-line-account-${index}`}>Account</label>
+                <select
+                  id={`ob-line-account-${index}`}
+                  required
+                  value={line.accountId}
+                  onChange={(e) => updateObLine(index, { accountId: e.target.value })}
+                >
+                  <option value="">— select —</option>
+                  {accounts.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.code} — {a.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-field">
+                <label htmlFor={`ob-line-amount-${index}`}>Amount</label>
+                <input
+                  id={`ob-line-amount-${index}`}
+                  type="number"
+                  step="0.01"
+                  required
+                  value={line.amount}
+                  onChange={(e) => updateObLine(index, { amount: e.target.value })}
+                />
+              </div>
+              <div className="form-field">
+                <label htmlFor={`ob-line-party-type-${index}`}>Party type (optional)</label>
+                <input
+                  id={`ob-line-party-type-${index}`}
+                  type="number"
+                  value={line.partyType}
+                  onChange={(e) => updateObLine(index, { partyType: e.target.value })}
+                />
+              </div>
+              <div className="form-field">
+                <label htmlFor={`ob-line-party-id-${index}`}>Party ID (optional)</label>
+                <input
+                  id={`ob-line-party-id-${index}`}
+                  type="number"
+                  value={line.partyId}
+                  onChange={(e) => updateObLine(index, { partyId: e.target.value })}
+                />
+              </div>
+              <div className="form-field">
+                <label>&nbsp;</label>
+                <button
+                  className="btn btn-sm btn-danger"
+                  type="button"
+                  disabled={obLines.length === 1}
+                  onClick={() => removeObLine(index)}
+                >
+                  Remove line
+                </button>
+              </div>
+            </div>
+          ))}
+
+          <div className="resource-form-actions">
+            <button className="btn btn-sm" type="button" onClick={addObLine}>
+              + Add line
+            </button>
+          </div>
+
+          <div className="resource-form-actions">
+            <button className="btn btn-primary" type="submit" disabled={isSubmittingOb}>
+              {isSubmittingOb ? 'Recording…' : 'Record opening balances'}
+            </button>
+            <button className="btn" type="button" onClick={() => setMode('none')} disabled={isSubmittingOb}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+
+      {mode === 'standard' && (
         <form className="resource-form" onSubmit={handleSubmit}>
           <h3>New Journal Entry</h3>
           {formError && <div className="panel-error">{formError}</div>}
@@ -306,7 +470,7 @@ export function JournalEntriesSection({ companyId, token }: { companyId: number;
             <button className="btn btn-primary" type="submit" disabled={isSubmitting}>
               {isSubmitting ? 'Creating…' : 'Create entry'}
             </button>
-            <button className="btn" type="button" onClick={() => setShowCreate(false)} disabled={isSubmitting}>
+            <button className="btn" type="button" onClick={() => setMode('none')} disabled={isSubmitting}>
               Cancel
             </button>
           </div>

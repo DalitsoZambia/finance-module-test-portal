@@ -11,10 +11,10 @@ export type AccountClass = {
   sortOrder: number
 }
 
-export async function listAccountClasses(partnerApiKey: string): Promise<AccountClass[]> {
-  return apiRequest<AccountClass[]>('/api/account-classes', { partnerApiKey })
+export async function listAccountClasses(token: string): Promise<AccountClass[]> {
+  return apiRequest<AccountClass[]>('/api/account-classes', { token })
 }
 
-export async function getAccountClass(id: number, partnerApiKey: string): Promise<AccountClass> {
-  return apiRequest<AccountClass>(`/api/account-classes/${id}`, { partnerApiKey })
+export async function getAccountClass(id: number, token: string): Promise<AccountClass> {
+  return apiRequest<AccountClass>(`/api/account-classes/${id}`, { token })
 }

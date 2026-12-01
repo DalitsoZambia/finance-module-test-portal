@@ -1,9 +1,8 @@
 import { getAccountClass, listAccountClasses, type AccountClass } from '../../../api/accountClasses'
-import { PARTNER_API_KEY } from '../../../api/partnerKey'
 import { ResourcePanel } from '../../../components/ResourcePanel'
 import type { ResourceConfig } from '../../../components/resource-types'
 
-export function AccountClassesSection() {
+export function AccountClassesSection({ token }: { token: string }) {
   const config: ResourceConfig<AccountClass> = {
     title: 'Account Classes',
     description: 'Global reference data (read-only) used to configure primary categories.',
@@ -15,8 +14,8 @@ export function AccountClassesSection() {
       { key: 'numberRange', label: 'Number range', render: (row) => `${row.numberRangeStart}–${row.numberRangeEnd}` },
       { key: 'sortOrder', label: 'Sort order' },
     ],
-    list: () => listAccountClasses(PARTNER_API_KEY),
-    getOne: (row) => getAccountClass(row.id, PARTNER_API_KEY),
+    list: () => listAccountClasses(token),
+    getOne: (row) => getAccountClass(row.id, token),
   }
 
   return <ResourcePanel config={config} />

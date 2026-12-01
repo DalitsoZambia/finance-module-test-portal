@@ -8,7 +8,6 @@ import {
   type AccountType,
 } from '../../../api/accountTypes'
 import { listAccountBehaviors } from '../../../api/accountBehaviors'
-import { PARTNER_API_KEY } from '../../../api/partnerKey'
 import { ActiveBadge } from '../../../components/Badge'
 import { ResourcePanel } from '../../../components/ResourcePanel'
 import type { ResourceConfig } from '../../../components/resource-types'
@@ -46,7 +45,7 @@ export function AccountTypesSection({ companyId, token }: { companyId: number; t
     ],
     lookups: {
       accountBehaviors: async () => {
-        const behaviors = await listAccountBehaviors(PARTNER_API_KEY)
+        const behaviors = await listAccountBehaviors(token)
         return behaviors.map((b) => ({ value: b.id, label: `${b.code} — ${b.name}` }))
       },
     },

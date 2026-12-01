@@ -16,6 +16,12 @@ export type FieldDef = {
   suggest?: { label: string; load: (values: Record<string, string>) => Promise<unknown> }
 }
 
+export function singularize(label: string): string {
+  if (/ies$/i.test(label)) return label.replace(/ies$/i, 'y')
+  if (/s$/i.test(label)) return label.replace(/s$/i, '')
+  return label
+}
+
 export function extractSuggestedValue(data: unknown): string {
   if (typeof data === 'string') return data
   if (typeof data === 'number') return String(data)

@@ -4,7 +4,7 @@ import { ActionsMenu, type ActionMenuItem } from './ActionsMenu'
 import { DetailGroup } from './DetailView'
 import { Drawer } from './Drawer'
 import { ResourceForm } from './ResourceForm'
-import { buildPayload } from './resource-types'
+import { buildPayload, singularize } from './resource-types'
 import type { ResourceConfig } from './resource-types'
 import './resource-panel.css'
 
@@ -135,7 +135,7 @@ export function ResourcePanel<T extends { id: number }>({ config }: { config: Re
                 setMode(mode === 'create' ? 'none' : 'create')
               }}
             >
-              {mode === 'create' ? 'Close' : `New ${config.title.replace(/s$/, '')}`}
+              {mode === 'create' ? 'Close' : `New ${singularize(config.title)}`}
             </button>
           )}
         </div>
@@ -145,7 +145,7 @@ export function ResourcePanel<T extends { id: number }>({ config }: { config: Re
 
       {mode === 'create' && config.create && (
         <ResourceForm
-          title={`New ${config.title.replace(/s$/, '')}`}
+          title={`New ${singularize(config.title)}`}
           fields={config.create.fields}
           lookups={config.lookups}
           submitLabel="Create"
@@ -156,7 +156,7 @@ export function ResourcePanel<T extends { id: number }>({ config }: { config: Re
 
       {mode === 'edit' && config.edit && editingRow && (
         <ResourceForm
-          title={`Edit ${config.title.replace(/s$/, '')} #${editingRow.id}`}
+          title={`Edit ${singularize(config.title)} #${editingRow.id}`}
           fields={config.edit.fields}
           lookups={config.lookups}
           initialValues={config.edit.initialValues(editingRow)}
@@ -207,7 +207,7 @@ export function ResourcePanel<T extends { id: number }>({ config }: { config: Re
       <Drawer
         open={viewedDetail !== null}
         onClose={() => setViewedDetail(null)}
-        title={`${config.title.replace(/s$/, '')} details`}
+        title={`${singularize(config.title)} details`}
       >
         {viewedDetail !== null && typeof viewedDetail === 'object' && (
           <DetailGroup data={viewedDetail as Record<string, unknown>} />

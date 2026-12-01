@@ -11,10 +11,10 @@ export type AccountBehavior = {
   allowedClassCodes: string[]
 }
 
-export async function listAccountBehaviors(partnerApiKey: string): Promise<AccountBehavior[]> {
-  return apiRequest<AccountBehavior[]>('/api/account-behaviors', { partnerApiKey })
+export async function listAccountBehaviors(token: string): Promise<AccountBehavior[]> {
+  return apiRequest<AccountBehavior[]>('/api/account-behaviors', { token })
 }
 
-export async function getAccountBehavior(id: number, partnerApiKey: string): Promise<AccountBehavior> {
-  return apiRequest<AccountBehavior>(`/api/account-behaviors/${id}`, { partnerApiKey })
+export async function getAccountBehavior(id: number, token: string): Promise<AccountBehavior> {
+  return apiRequest<AccountBehavior>(`/api/account-behaviors/${id}`, { token })
 }

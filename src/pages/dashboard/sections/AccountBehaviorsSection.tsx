@@ -1,9 +1,8 @@
 import { getAccountBehavior, listAccountBehaviors, type AccountBehavior } from '../../../api/accountBehaviors'
-import { PARTNER_API_KEY } from '../../../api/partnerKey'
 import { ResourcePanel } from '../../../components/ResourcePanel'
 import type { ResourceConfig } from '../../../components/resource-types'
 
-export function AccountBehaviorsSection() {
+export function AccountBehaviorsSection({ token }: { token: string }) {
   const config: ResourceConfig<AccountBehavior> = {
     title: 'Account Behaviors',
     description: 'Global reference data (read-only) used to configure account types.',
@@ -15,8 +14,8 @@ export function AccountBehaviorsSection() {
       { key: 'isSingleInstance', label: 'Single instance', render: (row) => (row.isSingleInstance ? 'Yes' : 'No') },
       { key: 'allowedClassCodes', label: 'Allowed classes', render: (row) => row.allowedClassCodes.join(', ') },
     ],
-    list: () => listAccountBehaviors(PARTNER_API_KEY),
-    getOne: (row) => getAccountBehavior(row.id, PARTNER_API_KEY),
+    list: () => listAccountBehaviors(token),
+    getOne: (row) => getAccountBehavior(row.id, token),
   }
 
   return <ResourcePanel config={config} />

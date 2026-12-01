@@ -16,20 +16,16 @@ type RequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
   token?: string | null
-  partnerApiKey?: string | null
 }
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = 'GET', body, token, partnerApiKey } = options
+  const { method = 'GET', body, token } = options
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
   }
   if (token) {
     headers.Authorization = `Bearer ${token}`
-  }
-  if (partnerApiKey) {
-    headers['X-Partner-Api-Key'] = partnerApiKey
   }
 
   const response = await fetch(`${BASE_URL}${path}`, {

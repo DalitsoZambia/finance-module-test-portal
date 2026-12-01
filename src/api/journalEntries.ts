@@ -73,6 +73,18 @@ export type CreateJournalEntryRequest = {
   lines: CreateJournalEntryLineRequest[]
 }
 
+export type OpeningBalanceLineRequest = {
+  accountId: number
+  amount: number
+  partyType?: number | null
+  partyId?: number | null
+}
+
+export type CreateOpeningBalancesRequest = {
+  asOf?: string | null
+  lines: OpeningBalanceLineRequest[]
+}
+
 function base(companyId: number) {
   return `/api/companies/${companyId}/journal-entries`
 }
@@ -91,6 +103,14 @@ export async function createJournalEntry(
   token: string,
 ): Promise<JournalEntry> {
   return apiRequest<JournalEntry>(base(companyId), { method: 'POST', body: payload, token })
+}
+
+export async function createOpeningBalances(
+  companyId: number,
+  payload: CreateOpeningBalancesRequest,
+  token: string,
+): Promise<JournalEntry> {
+  return apiRequest<JournalEntry>(`${base(companyId)}/opening-balances`, { method: 'POST', body: payload, token })
 }
 
 export async function postJournalEntry(companyId: number, id: number, token: string): Promise<JournalEntry> {
