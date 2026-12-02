@@ -8,8 +8,8 @@ import {
   updateAccount,
   type Account,
 } from '../../../api/accounts'
+import { listAccountBehaviors } from '../../../api/accountBehaviors'
 import { listAccountGroups } from '../../../api/accountGroups'
-import { listAccountTypes } from '../../../api/accountTypes'
 import { listPrimaryCategories } from '../../../api/primaryCategories'
 import { ActiveBadge } from '../../../components/Badge'
 import { ResourcePanel } from '../../../components/ResourcePanel'
@@ -36,7 +36,7 @@ export function AccountsSection({ companyId, token }: { companyId: number; token
       { key: 'code', label: 'Code' },
       { key: 'name', label: 'Name' },
       { key: 'accountGroupName', label: 'Group' },
-      { key: 'accountTypeName', label: 'Type' },
+      { key: 'accountBehaviorName', label: 'Behavior' },
       { key: 'parentAccountName', label: 'Parent' },
       { key: 'currencyCode', label: 'Currency' },
       {
@@ -51,7 +51,13 @@ export function AccountsSection({ companyId, token }: { companyId: number; token
     create: {
       fields: [
         { name: 'accountGroupId', label: 'Account group', type: 'select', required: true, lookup: 'accountGroups' },
-        { name: 'accountTypeId', label: 'Account type', type: 'select', required: true, lookup: 'accountTypes' },
+        {
+          name: 'accountBehaviorId',
+          label: 'Account behavior',
+          type: 'select',
+          required: true,
+          lookup: 'accountBehaviors',
+        },
         {
           name: 'code',
           label: 'Code',
@@ -93,9 +99,9 @@ export function AccountsSection({ companyId, token }: { companyId: number; token
         const groups = await listAccountGroups(companyId, token)
         return groups.map((g) => ({ value: g.id, label: g.code ? `${g.code} — ${g.name}` : g.name }))
       },
-      accountTypes: async () => {
-        const types = await listAccountTypes(companyId, token)
-        return types.map((t) => ({ value: t.id, label: t.name }))
+      accountBehaviors: async () => {
+        const behaviors = await listAccountBehaviors(token)
+        return behaviors.map((b) => ({ value: b.id, label: `${b.code} — ${b.name}` }))
       },
       accounts: async () => {
         const accounts = await listAccounts(companyId, token)

@@ -3,10 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Brand } from '../components/Brand'
 import { useAuth } from '../context/useAuth'
 import { AccountsSection } from './dashboard/sections/AccountsSection'
-import { AccountTypesSection } from './dashboard/sections/AccountTypesSection'
 import { AccountGroupsSection } from './dashboard/sections/AccountGroupsSection'
-import { AccountClassesSection } from './dashboard/sections/AccountClassesSection'
-import { AccountBehaviorsSection } from './dashboard/sections/AccountBehaviorsSection'
 import { PrimaryCategoriesSection } from './dashboard/sections/PrimaryCategoriesSection'
 import { JournalsSection } from './dashboard/sections/JournalsSection'
 import { JournalEntriesSection } from './dashboard/sections/JournalEntriesSection'
@@ -21,11 +18,8 @@ const NAV_GROUPS = [
     label: 'Chart of Accounts',
     items: [
       { id: 'accounts', label: 'Accounts' },
-      { id: 'account-types', label: 'Account Types' },
       { id: 'account-groups', label: 'Account Groups' },
       { id: 'primary-categories', label: 'Primary Categories' },
-      { id: 'account-classes', label: 'Account Classes' },
-      { id: 'account-behaviors', label: 'Account Behaviors' },
     ],
   },
   {
@@ -125,16 +119,10 @@ function ActiveSection({
   switch (section) {
     case 'accounts':
       return <AccountsSection companyId={companyId} token={token} />
-    case 'account-types':
-      return <AccountTypesSection companyId={companyId} token={token} />
     case 'account-groups':
       return <AccountGroupsSection companyId={companyId} token={token} />
     case 'primary-categories':
       return <PrimaryCategoriesSection companyId={companyId} token={token} />
-    case 'account-classes':
-      return <AccountClassesSection token={token} />
-    case 'account-behaviors':
-      return <AccountBehaviorsSection token={token} />
     case 'journals':
       return <JournalsSection companyId={companyId} token={token} />
     case 'journal-entries':

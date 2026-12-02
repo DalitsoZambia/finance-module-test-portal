@@ -8,8 +8,9 @@ export type Account = {
   companyName: string
   accountGroupId: number
   accountGroupName: string
-  accountTypeId: number
-  accountTypeName: string
+  accountBehaviorId: number
+  accountBehaviorCode: string
+  accountBehaviorName: string
   parentAccountId: number | null
   parentAccountName: string | null
   currencyCode: string | null
@@ -22,7 +23,7 @@ export type CreateAccountRequest = {
   code: string
   name: string
   accountGroupId: number
-  accountTypeId: number
+  accountBehaviorId: number
   parentAccountId?: number | null
   isContra?: boolean | null
   currencyCode?: string | null
