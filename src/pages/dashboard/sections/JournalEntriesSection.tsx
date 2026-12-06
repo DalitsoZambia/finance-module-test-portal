@@ -4,6 +4,7 @@ import { ApiError } from '../../../api/client'
 import { ActionsMenu } from '../../../components/ActionsMenu'
 import { DetailGroup } from '../../../components/DetailView'
 import { Drawer } from '../../../components/Drawer'
+import { MultiSelectDropdown } from '../../../components/MultiSelectDropdown'
 import {
   createJournalEntry,
   createOpeningBalances,
@@ -429,22 +430,12 @@ export function JournalEntriesSection({ companyId, token }: { companyId: number;
               </div>
               <div className="form-field">
                 <label htmlFor={`je-line-tax-codes-${index}`}>Tax codes (optional)</label>
-                <select
+                <MultiSelectDropdown
                   id={`je-line-tax-codes-${index}`}
-                  multiple
-                  value={line.taxCodeIds}
-                  onChange={(e) =>
-                    updateLine(index, {
-                      taxCodeIds: Array.from(e.target.selectedOptions).map((o) => o.value),
-                    })
-                  }
-                >
-                  {taxCodes.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.code} — {t.name}
-                    </option>
-                  ))}
-                </select>
+                  options={taxCodes.map((t) => ({ value: String(t.id), label: `${t.code} — ${t.name}` }))}
+                  selected={line.taxCodeIds}
+                  onChange={(values) => updateLine(index, { taxCodeIds: values })}
+                />
               </div>
               <div className="form-field">
                 <label>&nbsp;</label>

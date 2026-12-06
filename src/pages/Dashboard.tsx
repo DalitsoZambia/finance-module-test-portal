@@ -7,6 +7,7 @@ import { AccountGroupsSection } from './dashboard/sections/AccountGroupsSection'
 import { PrimaryCategoriesSection } from './dashboard/sections/PrimaryCategoriesSection'
 import { JournalsSection } from './dashboard/sections/JournalsSection'
 import { JournalEntriesSection } from './dashboard/sections/JournalEntriesSection'
+import { BankReconciliationsSection } from './dashboard/sections/BankReconciliationsSection'
 import { TaxCodesSection } from './dashboard/sections/TaxCodesSection'
 import { PartiesSection } from './dashboard/sections/PartiesSection'
 import { ReportsSection } from './dashboard/sections/ReportsSection'
@@ -27,6 +28,7 @@ const NAV_GROUPS = [
     items: [
       { id: 'journals', label: 'Journals' },
       { id: 'journal-entries', label: 'Journal Entries' },
+      { id: 'bank-reconciliations', label: 'Bank Reconciliations' },
       { id: 'tax-codes', label: 'Tax Codes' },
       { id: 'parties', label: 'Parties' },
     ],
@@ -127,6 +129,8 @@ function ActiveSection({
       return <JournalsSection companyId={companyId} token={token} />
     case 'journal-entries':
       return <JournalEntriesSection companyId={companyId} token={token} />
+    case 'bank-reconciliations':
+      return <BankReconciliationsSection companyId={companyId} token={token} />
     case 'tax-codes':
       return <TaxCodesSection companyId={companyId} token={token} />
     case 'parties':

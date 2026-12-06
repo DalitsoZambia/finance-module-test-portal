@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { listAccounts, type Account } from '../../../api/accounts'
 import { ApiError } from '../../../api/client'
+import { formatMoney } from '../../../lib/money'
 import {
   getBalanceSheet,
   getBalanceSheetPdf,
@@ -163,7 +164,7 @@ function GeneralLedgerTab({
           <p>
             <strong>{report.accountCode}</strong> — {report.accountName} ({report.currencyCode})
           </p>
-          <p>Opening balance: {report.openingBalance}</p>
+          <p>Opening balance: {formatMoney(report.openingBalance, report.currencyCode)}</p>
           <div className="resource-table-wrap">
             <table className="resource-table">
               <thead>
@@ -182,15 +183,15 @@ function GeneralLedgerTab({
                     <td>{line.entryNumber ?? line.journalEntryId}</td>
                     <td>{line.entryDate}</td>
                     <td>{line.description}</td>
-                    <td>{line.debit}</td>
-                    <td>{line.credit}</td>
-                    <td>{line.runningBalance}</td>
+                    <td>{formatMoney(line.debit, report.currencyCode)}</td>
+                    <td>{formatMoney(line.credit, report.currencyCode)}</td>
+                    <td>{formatMoney(line.runningBalance, report.currencyCode)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p>Closing balance: {report.closingBalance}</p>
+          <p>Closing balance: {formatMoney(report.closingBalance, report.currencyCode)}</p>
         </>
       )}
     </div>
@@ -268,15 +269,16 @@ function TrialBalanceTab({ companyId, token }: { companyId: number; token: strin
                     <td>{line.accountCode}</td>
                     <td>{line.accountName}</td>
                     <td>{line.accountGroupName}</td>
-                    <td>{line.debit}</td>
-                    <td>{line.credit}</td>
+                    <td>{formatMoney(line.debit, report.currencyCode)}</td>
+                    <td>{formatMoney(line.credit, report.currencyCode)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <p>
-            Total debit: {report.totalDebit} · Total credit: {report.totalCredit}
+            Total debit: {formatMoney(report.totalDebit, report.currencyCode)} · Total credit:{' '}
+            {formatMoney(report.totalCredit, report.currencyCode)}
           </p>
         </>
       )}
@@ -284,7 +286,7 @@ function TrialBalanceTab({ companyId, token }: { companyId: number; token: strin
   )
 }
 
-function renderGroups(groups: ReportLine[]): ReactNode {
+function renderGroups(groups: ReportLine[], currencyCode?: string | null): ReactNode {
   return (
     <div className="resource-table-wrap">
       <table className="resource-table">
@@ -304,7 +306,7 @@ function renderGroups(groups: ReportLine[]): ReactNode {
                   <td>
                     {acc.accountCode} — {acc.accountName}
                   </td>
-                  <td>{acc.amount}</td>
+                  <td>{formatMoney(acc.amount, currencyCode)}</td>
                 </tr>
               ))}
               <tr key={`${group.accountGroupName}-subtotal`}>
@@ -312,7 +314,7 @@ function renderGroups(groups: ReportLine[]): ReactNode {
                   <strong>Subtotal</strong>
                 </td>
                 <td>
-                  <strong>{group.subtotal}</strong>
+                  <strong>{formatMoney(group.subtotal, currencyCode)}</strong>
                 </td>
               </tr>
             </>
@@ -380,13 +382,13 @@ function IncomeStatementTab({ companyId, token }: { companyId: number; token: st
             {report.from} to {report.to} ({report.currencyCode})
           </p>
           <h3>Revenue</h3>
-          {renderGroups(report.revenue)}
-          <p>Total revenue: {report.totalRevenue}</p>
+          {renderGroups(report.revenue, report.currencyCode)}
+          <p>Total revenue: {formatMoney(report.totalRevenue, report.currencyCode)}</p>
           <h3>Expenses</h3>
-          {renderGroups(report.expenses)}
-          <p>Total expenses: {report.totalExpenses}</p>
+          {renderGroups(report.expenses, report.currencyCode)}
+          <p>Total expenses: {formatMoney(report.totalExpenses, report.currencyCode)}</p>
           <p>
-            <strong>Net income: {report.netIncome}</strong>
+            <strong>Net income: {formatMoney(report.netIncome, report.currencyCode)}</strong>
           </p>
         </>
       )}
@@ -449,16 +451,18 @@ function BalanceSheetTab({ companyId, token }: { companyId: number; token: strin
             </span>
           </p>
           <h3>Assets</h3>
-          {renderGroups(report.assets)}
-          <p>Total assets: {report.totalAssets}</p>
+          {renderGroups(report.assets, report.currencyCode)}
+          <p>Total assets: {formatMoney(report.totalAssets, report.currencyCode)}</p>
           <h3>Liabilities</h3>
-          {renderGroups(report.liabilities)}
-          <p>Total liabilities: {report.totalLiabilities}</p>
+          {renderGroups(report.liabilities, report.currencyCode)}
+          <p>Total liabilities: {formatMoney(report.totalLiabilities, report.currencyCode)}</p>
           <h3>Equity</h3>
-          {renderGroups(report.equity)}
-          <p>Total equity: {report.totalEquity}</p>
+          {renderGroups(report.equity, report.currencyCode)}
+          <p>Total equity: {formatMoney(report.totalEquity, report.currencyCode)}</p>
           <p>
-            <strong>Total liabilities and equity: {report.totalLiabilitiesAndEquity}</strong>
+            <strong>
+              Total liabilities and equity: {formatMoney(report.totalLiabilitiesAndEquity, report.currencyCode)}
+            </strong>
           </p>
         </>
       )}
