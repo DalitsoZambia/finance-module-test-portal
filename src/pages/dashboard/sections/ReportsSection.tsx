@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { listAccounts, type Account } from '../../../api/accounts'
 import { ApiError } from '../../../api/client'
+import { downloadBlob } from '../../../lib/downloadBlob'
 import { formatMoney } from '../../../lib/money'
 import {
   getBalanceSheet,
@@ -21,17 +22,6 @@ import '../../../components/resource-panel.css'
 
 const REPORT_TABS = ['General Ledger', 'Trial Balance', 'Income Statement', 'Balance Sheet'] as const
 type ReportTab = (typeof REPORT_TABS)[number]
-
-function downloadBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  URL.revokeObjectURL(url)
-}
 
 export function ReportsSection({ companyId, token }: { companyId: number; token: string }) {
   const [tab, setTab] = useState<ReportTab>('General Ledger')

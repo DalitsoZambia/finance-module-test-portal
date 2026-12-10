@@ -22,6 +22,13 @@ const MONEY_KEYS = new Set([
   'totalLiabilitiesAndEquity',
   'subtotal',
   'taxAmount',
+  'unitPrice',
+  'lineTotal',
+  'taxTotal',
+  'total',
+  'statementEndingBalance',
+  'reconciledBalance',
+  'difference',
 ])
 
 function formatLabel(key: string): string {

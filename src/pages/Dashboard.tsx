@@ -10,6 +10,9 @@ import { JournalEntriesSection } from './dashboard/sections/JournalEntriesSectio
 import { BankReconciliationsSection } from './dashboard/sections/BankReconciliationsSection'
 import { TaxCodesSection } from './dashboard/sections/TaxCodesSection'
 import { PartiesSection } from './dashboard/sections/PartiesSection'
+import { CustomersSection } from './dashboard/sections/CustomersSection'
+import { SuppliersSection } from './dashboard/sections/SuppliersSection'
+import { QuotationsSection } from './dashboard/sections/QuotationsSection'
 import { ReportsSection } from './dashboard/sections/ReportsSection'
 import { AuditLogsSection } from './dashboard/sections/AuditLogsSection'
 import './dashboard/dashboard.css'
@@ -32,6 +35,17 @@ const NAV_GROUPS = [
       { id: 'tax-codes', label: 'Tax Codes' },
       { id: 'parties', label: 'Parties' },
     ],
+  },
+  {
+    label: 'Contacts',
+    items: [
+      { id: 'customers', label: 'Customers' },
+      { id: 'suppliers', label: 'Suppliers' },
+    ],
+  },
+  {
+    label: 'Sales',
+    items: [{ id: 'quotations', label: 'Quotations' }],
   },
   {
     label: 'Reports',
@@ -135,6 +149,12 @@ function ActiveSection({
       return <TaxCodesSection companyId={companyId} token={token} />
     case 'parties':
       return <PartiesSection companyId={companyId} token={token} />
+    case 'customers':
+      return <CustomersSection companyId={companyId} token={token} />
+    case 'suppliers':
+      return <SuppliersSection companyId={companyId} token={token} />
+    case 'quotations':
+      return <QuotationsSection companyId={companyId} token={token} />
     case 'reports':
       return <ReportsSection companyId={companyId} token={token} />
     case 'audit-logs':

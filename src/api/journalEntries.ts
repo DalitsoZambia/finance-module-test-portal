@@ -74,8 +74,9 @@ export type CreateJournalEntryRequest = {
 }
 
 export type OpeningBalanceLineRequest = {
-  accountId: number
-  amount: number
+  accountCode: string
+  debit: number
+  credit: number
   partyType?: number | null
   partyId?: number | null
 }

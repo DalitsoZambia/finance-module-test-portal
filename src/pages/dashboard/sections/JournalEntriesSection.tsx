@@ -32,14 +32,15 @@ function emptyLine(): LineForm {
 }
 
 type OpeningBalanceLineForm = {
-  accountId: string
-  amount: string
+  accountCode: string
+  debit: string
+  credit: string
   partyType: string
   partyId: string
 }
 
 function emptyOpeningBalanceLine(): OpeningBalanceLineForm {
-  return { accountId: '', amount: '0', partyType: '', partyId: '' }
+  return { accountCode: '', debit: '0', credit: '0', partyType: '', partyId: '' }
 }
 
 export function JournalEntriesSection({ companyId, token }: { companyId: number; token: string }) {
@@ -166,8 +167,9 @@ export function JournalEntriesSection({ companyId, token }: { companyId: number;
         {
           asOf: asOf || null,
           lines: obLines.map((line) => ({
-            accountId: Number(line.accountId),
-            amount: Number(line.amount) || 0,
+            accountCode: line.accountCode,
+            debit: Number(line.debit) || 0,
+            credit: Number(line.credit) || 0,
             partyType: line.partyType === '' ? null : Number(line.partyType),
             partyId: line.partyId === '' ? null : Number(line.partyId),
           })),
@@ -245,8 +247,7 @@ export function JournalEntriesSection({ companyId, token }: { companyId: number;
         <form className="resource-form" onSubmit={handleSubmitOpeningBalances}>
           <h3>Record Opening Balances</h3>
           <p className="hint">
-            Sets the opening balance for one or more accounts as of a given date. Each line posts a signed
-            amount against the account — positive or negative depending on the account's normal balance.
+            Sets the opening balance for one or more accounts as of a given date, referenced by account code.
           </p>
           {obFormError && <div className="panel-error">{obFormError}</div>}
 
@@ -265,26 +266,35 @@ export function JournalEntriesSection({ companyId, token }: { companyId: number;
                 <select
                   id={`ob-line-account-${index}`}
                   required
-                  value={line.accountId}
-                  onChange={(e) => updateObLine(index, { accountId: e.target.value })}
+                  value={line.accountCode}
+                  onChange={(e) => updateObLine(index, { accountCode: e.target.value })}
                 >
                   <option value="">— select —</option>
                   {accounts.map((a) => (
-                    <option key={a.id} value={a.id}>
+                    <option key={a.id} value={a.code}>
                       {a.code} — {a.name}
                     </option>
                   ))}
                 </select>
               </div>
               <div className="form-field">
-                <label htmlFor={`ob-line-amount-${index}`}>Amount</label>
+                <label htmlFor={`ob-line-debit-${index}`}>Debit</label>
                 <input
-                  id={`ob-line-amount-${index}`}
+                  id={`ob-line-debit-${index}`}
                   type="number"
                   step="0.01"
-                  required
-                  value={line.amount}
-                  onChange={(e) => updateObLine(index, { amount: e.target.value })}
+                  value={line.debit}
+                  onChange={(e) => updateObLine(index, { debit: e.target.value })}
+                />
+              </div>
+              <div className="form-field">
+                <label htmlFor={`ob-line-credit-${index}`}>Credit</label>
+                <input
+                  id={`ob-line-credit-${index}`}
+                  type="number"
+                  step="0.01"
+                  value={line.credit}
+                  onChange={(e) => updateObLine(index, { credit: e.target.value })}
                 />
               </div>
               <div className="form-field">
