@@ -37,15 +37,15 @@ const NAV_GROUPS = [
     ],
   },
   {
-    label: 'Contacts',
+    label: 'Sales',
     items: [
       { id: 'customers', label: 'Customers' },
-      { id: 'suppliers', label: 'Suppliers' },
+      { id: 'quotations', label: 'Quotations' },
     ],
   },
   {
-    label: 'Sales',
-    items: [{ id: 'quotations', label: 'Quotations' }],
+    label: 'Purchases',
+    items: [{ id: 'suppliers', label: 'Suppliers' }],
   },
   {
     label: 'Reports',

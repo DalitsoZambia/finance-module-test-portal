@@ -20,9 +20,10 @@ type ContactForm = {
   state: string
   postalCode: string
   bankName: string
-  bankAccountName: string
-  bankAccountNumber: string
-  bankBranchCode: string
+  branchName: string
+  sortCode: string
+  accountNumber: string
+  currency: string
   taxId: string
   notes: string
 }
@@ -40,9 +41,10 @@ function emptyForm(): ContactForm {
     state: '',
     postalCode: '',
     bankName: '',
-    bankAccountName: '',
-    bankAccountNumber: '',
-    bankBranchCode: '',
+    branchName: '',
+    sortCode: '',
+    accountNumber: '',
+    currency: '',
     taxId: '',
     notes: '',
   }
@@ -60,16 +62,21 @@ function formFromContact(contact: Contact): ContactForm {
     city: contact.address.city,
     state: contact.address.state ?? '',
     postalCode: contact.address.postalCode ?? '',
-    bankName: contact.bankName ?? '',
-    bankAccountName: contact.bankAccountName ?? '',
-    bankAccountNumber: contact.bankAccountNumber ?? '',
-    bankBranchCode: contact.bankBranchCode ?? '',
+    bankName: contact.bankDetails?.bankName ?? '',
+    branchName: contact.bankDetails?.branchName ?? '',
+    sortCode: contact.bankDetails?.sortCode ?? '',
+    accountNumber: contact.bankDetails?.accountNumber ?? '',
+    currency: contact.bankDetails?.currency ?? '',
     taxId: contact.taxId ?? '',
     notes: contact.notes ?? '',
   }
 }
 
 function toCreatePayload(form: ContactForm): CreateContactRequest {
+  const hasBankDetails = [form.bankName, form.branchName, form.sortCode, form.accountNumber, form.currency].some(
+    (v) => v.trim() !== '',
+  )
+
   return {
     code: form.code,
     name: form.name,
@@ -82,10 +89,15 @@ function toCreatePayload(form: ContactForm): CreateContactRequest {
       state: form.state.trim() || null,
       postalCode: form.postalCode.trim() || null,
     },
-    bankName: form.bankName.trim() || null,
-    bankAccountName: form.bankAccountName.trim() || null,
-    bankAccountNumber: form.bankAccountNumber.trim() || null,
-    bankBranchCode: form.bankBranchCode.trim() || null,
+    bankDetails: hasBankDetails
+      ? {
+          bankName: form.bankName.trim() || null,
+          branchName: form.branchName.trim() || null,
+          sortCode: form.sortCode.trim() || null,
+          accountNumber: form.accountNumber.trim() || null,
+          currency: form.currency.trim() || null,
+        }
+      : null,
     taxId: form.taxId.trim() || null,
     notes: form.notes.trim() || null,
   }
@@ -314,33 +326,38 @@ export function ContactSection({ title, description, companyId, token, list, get
             <summary>
               <p className="form-section-title">Banking details (optional)</p>
             </summary>
-            <div className="form-row">
+            <div className="resource-form-grid">
               <div className="form-field">
                 <label htmlFor="contact-bank-name">Bank name</label>
                 <input id="contact-bank-name" value={form.bankName} onChange={(e) => setField({ bankName: e.target.value })} />
               </div>
               <div className="form-field">
-                <label htmlFor="contact-bank-account-name">Bank account name</label>
+                <label htmlFor="contact-branch-name">Branch name</label>
                 <input
-                  id="contact-bank-account-name"
-                  value={form.bankAccountName}
-                  onChange={(e) => setField({ bankAccountName: e.target.value })}
+                  id="contact-branch-name"
+                  value={form.branchName}
+                  onChange={(e) => setField({ branchName: e.target.value })}
                 />
               </div>
               <div className="form-field">
-                <label htmlFor="contact-bank-account-number">Bank account number</label>
+                <label htmlFor="contact-sort-code">Sort code</label>
+                <input id="contact-sort-code" value={form.sortCode} onChange={(e) => setField({ sortCode: e.target.value })} />
+              </div>
+              <div className="form-field">
+                <label htmlFor="contact-account-number">Account number</label>
                 <input
-                  id="contact-bank-account-number"
-                  value={form.bankAccountNumber}
-                  onChange={(e) => setField({ bankAccountNumber: e.target.value })}
+                  id="contact-account-number"
+                  value={form.accountNumber}
+                  onChange={(e) => setField({ accountNumber: e.target.value })}
                 />
               </div>
               <div className="form-field">
-                <label htmlFor="contact-bank-branch-code">Bank branch code</label>
+                <label htmlFor="contact-bank-currency">Currency</label>
                 <input
-                  id="contact-bank-branch-code"
-                  value={form.bankBranchCode}
-                  onChange={(e) => setField({ bankBranchCode: e.target.value })}
+                  id="contact-bank-currency"
+                  placeholder="ZMW"
+                  value={form.currency}
+                  onChange={(e) => setField({ currency: e.target.value })}
                 />
               </div>
             </div>

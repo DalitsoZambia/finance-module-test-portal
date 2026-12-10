@@ -6,6 +6,14 @@ export type ContactAddress = {
   postalCode: string | null
 }
 
+export type ContactBankDetails = {
+  bankName: string | null
+  branchName: string | null
+  sortCode: string | null
+  accountNumber: string | null
+  currency: string | null
+}
+
 export type Contact = {
   id: number
   companyId: number
@@ -17,10 +25,7 @@ export type Contact = {
   email: string | null
   contactNumber: string | null
   address: ContactAddress
-  bankName: string | null
-  bankAccountName: string | null
-  bankAccountNumber: string | null
-  bankBranchCode: string | null
+  bankDetails: ContactBankDetails | null
   taxId: string | null
   notes: string | null
 }
@@ -31,10 +36,7 @@ export type CreateContactRequest = {
   email?: string | null
   contactNumber?: string | null
   address: ContactAddress
-  bankName?: string | null
-  bankAccountName?: string | null
-  bankAccountNumber?: string | null
-  bankBranchCode?: string | null
+  bankDetails?: ContactBankDetails | null
   taxId?: string | null
   notes?: string | null
 }
@@ -45,10 +47,7 @@ export type UpdateContactRequest = {
   email?: string | null
   contactNumber?: string | null
   address: ContactAddress
-  bankName?: string | null
-  bankAccountName?: string | null
-  bankAccountNumber?: string | null
-  bankBranchCode?: string | null
+  bankDetails?: ContactBankDetails | null
   taxId?: string | null
   notes?: string | null
 }
